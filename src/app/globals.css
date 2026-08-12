@@ -1,26 +1,249 @@
 @import "tailwindcss";
 
+/* ===========================================================================
+   TOKENS DE MARCA
+   Los colores no se eligieron a ojo: se muestrearon del material real.
+   - gold      #CBAB46  oro del logotipo
+   - gold-hi   #EFC056  rotulo de neon dorado de la sala de fitboxing
+   - neon      #5854D3  parrilla hexagonal de luz de la sala de spinning
+   El neon tiene uso restringido: solo el bloque de clases.
+   =========================================================================== */
+@theme {
+  --color-gf-black: #0a0a0a;
+  --color-gf-carbon: #141414;
+  --color-gf-carbon-hi: #1c1c1c;
+  --color-gf-gold: #cbab46;
+  --color-gf-gold-hi: #efc056;
+  --color-gf-gold-deep: #7a5c10;
+  --color-gf-bone: #f5f4f0;
+  --color-gf-steel: #8a8a85;
+  --color-gf-neon: #5854d3;
+  --color-gf-neon-hi: #8b88ff;
+
+  --font-display: var(--fuente-display), "Arial Narrow", sans-serif;
+  --font-sans: var(--fuente-texto), system-ui, sans-serif;
+  --font-mono: var(--fuente-mono), ui-monospace, monospace;
+
+  /* Escala calibrada contra el ancho real de la fuente: "CONSTRUYE" mide
+     8,19 em en FC Fast Bold. Con los margenes del hero, ese es el limite que
+     permite mantenerla en una sola linea de 360 px a 1920 px. */
+  --text-display: clamp(2rem, 10.4vw, 9rem);
+  --text-display--line-height: 0.84;
+  --text-h1: clamp(2rem, 5.6vw, 4.25rem);
+  --text-h1--line-height: 0.9;
+  --text-h2: clamp(1.75rem, 4.5vw, 3.25rem);
+  --text-h2--line-height: 0.95;
+  --text-h3: clamp(1.25rem, 2.5vw, 1.75rem);
+  --text-h3--line-height: 1.15;
+  --text-body: clamp(1rem, 1.1vw, 1.125rem);
+  --text-body--line-height: 1.6;
+  --text-meta: 0.75rem;
+  --text-meta--line-height: 1.4;
+
+  --ease-marca: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Gradiente metalico: siempre el mismo angulo, 3 paradas. El oro se comporta
+     como metal, no como color plano. */
+  --metal: linear-gradient(
+    105deg,
+    var(--color-gf-gold-deep) 0%,
+    var(--color-gf-gold) 42%,
+    var(--color-gf-gold-hi) 58%,
+    var(--color-gf-gold) 74%,
+    var(--color-gf-gold-deep) 100%
+  );
+  --borde-sutil: color-mix(in srgb, var(--color-gf-bone) 12%, transparent);
+  color-scheme: dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-gf-black);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-gf-black);
+  color: var(--color-gf-bone);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.6;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-gf-gold);
+  color: var(--color-gf-black);
+}
+
+/* Foco visible siempre. Nunca outline:none sin reemplazo. */
+:where(a, button, [tabindex], input, select, summary):focus-visible {
+  outline: 2px solid var(--color-gf-gold-hi);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* --------------------------------------------------------------- utilidades */
+
+/* Etiqueta tecnica: mono, mayusculas, tracking amplio. Ordena los datos sin
+   necesidad de bordes ni cajas. */
+.meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-gf-steel);
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+}
+
+/* Relleno metalico para titulares y cifras. */
+.oro-metal {
+  background: var(--metal);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Tipografia en contorno: la palabra de fondo del bloque de clases. */
+.contorno {
+  color: transparent;
+  -webkit-text-stroke: 1px currentColor;
+  paint-order: stroke fill;
+}
+
+/* Mascara de entrada: el texto sube desde fuera de su propia linea. */
+.linea-mascara {
+  display: block;
+  overflow: hidden;
+}
+.linea-mascara > * {
+  display: block;
+  will-change: transform;
+}
+
+/* Halo dorado detras de los packshots. El mismo tratamiento para los cinco
+   productos es lo que hace que tres marcas distintas se lean como una familia,
+   y es lo que despega del fondo a los envases negros (Hydro, Creatine Beverly),
+   que sobre carbon desaparecerian. */
+.halo-oro::before {
+  content: "";
+  position: absolute;
+  inset: 4% 4% 10% 4%;
+  background:
+    radial-gradient(
+      circle at 50% 44%,
+      color-mix(in srgb, var(--color-gf-gold-hi) 46%, transparent) 0%,
+      color-mix(in srgb, var(--color-gf-gold) 60%, transparent) 24%,
+      color-mix(in srgb, var(--color-gf-gold-deep) 40%, transparent) 48%,
+      transparent 74%
+    );
+  filter: blur(24px);
+  z-index: 0;
+  transition: opacity 0.35s var(--ease-marca), transform 0.35s var(--ease-marca);
+}
+
+/* Tratamiento unico del envase.
+   El `drop-shadow` sigue el canal alfa del PNG, asi que se pega al contorno
+   real del bote: sirve de filo especular dorado en el borde izquierdo y es lo
+   que despega del fondo a los envases negros (Hydro, Creatine Beverly), que
+   sobre carbon quedarian a 2:1 de contraste. Ademas, sombra larga proyectada
+   hacia abajo-derecha, siempre en el mismo angulo. */
+/* Tratamiento unico del envase. El `drop-shadow` sigue el canal alfa del PNG,
+   asi que se pega al contorno real del bote: sirve de reflejo especular en el
+   borde izquierdo (que es lo que despega del fondo a los envases negros, como
+   el Hydro o la creatina de Beverly) y de sombra larga proyectada hacia
+   abajo-derecha, siempre en el mismo angulo que el gradiente metalico. */
+.packshot {
+  filter:
+    drop-shadow(-4px -2px 2px rgba(239, 192, 86, 0.75))
+    drop-shadow(18px 26px 24px rgba(0, 0, 0, 0.85));
+}
+
+/* Arista diagonal que retoma el corte del logotipo. */
+.corte-logo {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2.5rem), calc(100% - 3.5rem) 100%, 0 100%);
+}
+
+.hexagono {
+  clip-path: polygon(25% 2%, 75% 2%, 100% 50%, 75% 98%, 25% 98%, 0% 50%);
+}
+
+/* Borde metalico animado del plan principal. */
+.borde-metal {
+  position: relative;
+  isolation: isolate;
+}
+.borde-metal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  background: var(--metal);
+  background-size: 300% 100%;
+  animation: recorrer-metal 6s linear infinite;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+@keyframes recorrer-metal {
+  to {
+    background-position: 300% 0;
+  }
+}
+
+/* Rejilla tenue: el grid editorial se insinua, no se dibuja. */
+.rejilla {
+  background-image: linear-gradient(90deg, var(--borde-sutil) 1px, transparent 1px);
+  background-size: 8.3333% 100%;
+}
+
+/* Barra inferior fija en movil: respeta el area segura del dispositivo. */
+.area-segura {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* --------------------------------------------------- movimiento reducido ---
+   No es opcional: apaga Lenis, scrub, parallax, 3D y cursor, y deja que todo
+   aparezca de inmediato. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .linea-mascara > * {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  [data-oculto-hasta-revelar] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Estado inicial de lo que va a revelarse. Si el JS no llega a ejecutarse, un
+   `noscript` lo deja visible igualmente. */
+[data-oculto-hasta-revelar] {
+  opacity: 0;
+}
+.js-listo [data-oculto-hasta-revelar] {
+  opacity: 0;
+}
+html:not(.js-listo) [data-oculto-hasta-revelar] {
+  opacity: 1;
 }
